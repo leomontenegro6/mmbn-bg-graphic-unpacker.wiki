@@ -45,3 +45,52 @@ Aqui alguns passos ilustrando como essa "técnica" pode ser aplicada:
 4. Anote esse novo offset, e procure na rom por um ponteiro relativo de 3 bytes que por acaso aponte para este offset.
 5. Se encontrar um ponteiro, pegue então o novo offset desse ponteiro e tente usar o unpacker pra ver se ele consegue extrair esse gráfico. Se não encontrar um ponteiro, volte ao passo 1 e tente novamente com o offset de outro gráfico comprimido.
 
+Por exemplo, digamos que eu queira procurar esse gráfico de background abaixo, para editar esse "NAL" (Netopia Air Lines) para "ALA" (Ameropa Air Lines), dentro do "MegaMan Battle Network 2", versão americana:
+
+![image](https://github.com/user-attachments/assets/aa56b54a-9fb3-4609-a1de-eee10aa5fb1d)
+
+Primeiro eu uso o mGBA para exportar a paleta do background desse gráfico, o que vai me facilitar na procura do gráfico depois:
+
+![image](https://github.com/user-attachments/assets/aab5fb7a-51fa-454f-b2ea-c20d2409eea7)
+
+Em seguida, eu uso o visualizador de ladrilhos (tiles) do mGBA, para ter uma noção de como os tiles embaralhados do background devem parecer na rom. Mudei a paleta de acordo (a #1, segunda), o que me deu uma visualização mais ou menos assim:
+
+![image](https://github.com/user-attachments/assets/4d32b1d0-69a8-4314-9cdf-4590261bd04e)
+
+Tendo essas duas informações em mãos, agora posso usar o LazyDS ou LZSSRestructor para procurar pelo gráfico. Nesse exemplo vou usar o LazyDS, que é mais poderoso e versátil. Primeiramente eu abro a rom do jogo e configuro para vasculhar apenas por gráficos comprimidos em LZSS 0x10:
+
+![image](https://github.com/user-attachments/assets/7e01fc50-de68-4727-ae76-d5427781fdb9)
+
+Em seguida, vamos importar a paleta do mGBA por ele:
+1. Na direita da janela, clique em "Carregar Paleta" e aponte para o arquivo .pal exportado pelo mGBA
+2. Na esquerda da janela, em "Paleta", escolha a opção "Paleta de Arquivo Externo" e mude o índice de 0 pra 1 (para escolher a segunda paleta, conforme visto no mGBA anteriormente).
+
+Após ter feito isso, vamos analisar os resultados da varredura. Na esquerda da janela, em "Controle", vá em "Índice" e avance o número aos pontos. Isso lhe permitirá vasculhar todos os gráficos comprimidos em LZSS 0x10, bem como visualizá-los também. Agora é a hora que teremos que procurar por centenas de índices, até encontrar o gráfico que estamos procurando.
+
+Após ter configurado a paleta de acordo, e ter passado alguns minutos procurando, finalmente encontrei no índice 255 o seguinte gráfico:
+
+![image](https://github.com/user-attachments/assets/b66975e8-8527-477e-84bd-37a9837ca9a8)
+
+O gráfico está aí, mas ao tentar aplicar a técnica acima, não tive resultado. Isso é porque ele não é o primeiro gráfico do contêiner, e sim o segundo. Então, se eu for no LazyDS e pegar o gráfico de índice imediatamente inferior a este (254), eu me deparo com este gráfico referente a animações de relógio ao fundo que também fazem parte do contêiner:
+
+![image](https://github.com/user-attachments/assets/92e10d05-6ad0-456e-8449-482ae1ef4618)
+
+Ao pegar o offset 0x516038 do gráfico comprimido, eu me deparo com isso:
+
+![image](https://github.com/user-attachments/assets/8923582c-7590-45bc-8d25-c8063519c3a6)
+
+Os quatro bytes selecionados são o cabeçalho de um gráfico comprimidos em LZSS 0x10. Ele sempre começa com o byte 0x10, e os 3 bytes seguintes definem o tamanho dos dados descomprimidos. Mas o que estamos procurando são os 9 bytes imediatamente antes desse gráfico comprimido:
+
+![image](https://github.com/user-attachments/assets/18da0fa6-4e47-45ea-8b13-9986bdaf4cd5)
+
+Esses bytes sim possuem bastantes semelhanças com outros headers, e o seu offset é 0x516014. Se eu inverter seus bytes e procurar por 14 60 51 08, eu encontro não um, mas cinco ponteiros:
+
+![image](https://github.com/user-attachments/assets/a4172d72-05b0-4558-9da9-38c4c2447a32)
+
+Provavelmente são cinco porque, ao acessar essa área na rede, ela é dividida em cinco áreas. Mas o que nos importa é que temos o offset de um dos ponteiros, que é 0x01F678. Com o offset em mãos, você já consegue extrair ele pelo unpacker com o comando abaixo, passando o offset sem os zeros à esquerda:
+
+```cmd
+unpacker.exe -ds -f "../../Mega Man Battle Network 2 (USA).gba" -p 1f678
+```
+
+Daí em diante, é só editar, reempacotar, e inserir numa área livre da rom, preferencialmente via ARMIPS.
