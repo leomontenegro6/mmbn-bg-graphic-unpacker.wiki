@@ -65,7 +65,7 @@ Em seguida, vamos importar a paleta do mGBA por ele:
 1. Na direita da janela, clique em "Carregar Paleta" e aponte para o arquivo .pal exportado pelo mGBA
 2. Na esquerda da janela, em "Paleta", escolha a opção "Paleta de Arquivo Externo" e mude o índice de 0 pra 1 (para escolher a segunda paleta, conforme visto no mGBA anteriormente).
 
-Após ter feito isso, vamos analisar os resultados da varredura. Na esquerda da janela, em "Controle", vá em "Índice" e avance o número aos pontos. Isso lhe permitirá vasculhar todos os gráficos comprimidos em LZSS 0x10, bem como visualizá-los também. Agora é a hora que teremos que procurar por centenas de índices, até encontrar o gráfico que estamos procurando.
+Após ter feito isso, vamos analisar os resultados da varredura. Na esquerda da janela, em "Controle", vá em "Índice" e avance o número aos poucos. Isso lhe permitirá vasculhar todos os gráficos comprimidos em LZSS 0x10, bem como visualizá-los também. Agora é a hora que teremos que procurar por centenas de índices, até encontrar o gráfico que estamos procurando.
 
 Após ter configurado a paleta de acordo, e ter passado alguns minutos procurando, finalmente encontrei no índice 255 o seguinte gráfico:
 
