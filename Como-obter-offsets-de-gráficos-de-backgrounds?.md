@@ -41,7 +41,7 @@ Aqui alguns passos ilustrando como essa "técnica" pode ser aplicada:
 
 1. Utilizando [LZ77 Restructor 2](https://www.romhacking.net/utilities/973/) ou [LazyDS](https://www.romhacking.net/utilities/1131/), localize o offset de um gráfico comprimido que se pareça com tiles de background de uma determinada localidade de um jogo.
 2. Abra a ROM com um editor hexadecimal qualquer (ex.: HxD). Depois pegue o offset do gráfico comprimido no passo 1, e vá até ele no editor hexadecimal.
-3. Estando no offset do gráfico comprimido no passo 2, volte 9 bytes atrás (3 DWORDs) e verifique se os bytes em questão se assemelham a um header do contêiner citado [nessa página]().
+3. Estando no offset do gráfico comprimido no passo 2, volte 9 bytes atrás (3 DWORDs) e verifique se os bytes em questão se assemelham a um header do contêiner citado [nessa página](https://github.com/leomontenegro6/mmbn-bg-graphic-unpacker/wiki/Formato-do-cabe%C3%A7alho-dos-cont%C3%AAiners).
 4. Anote esse novo offset, e procure na rom por um ponteiro relativo de 3 bytes que por acaso aponte para este offset.
 5. Se encontrar um ponteiro, pegue então o novo offset desse ponteiro e tente usar o unpacker pra ver se ele consegue extrair esse gráfico. Se não encontrar um ponteiro, volte ao passo 1 e tente novamente com o offset de outro gráfico comprimido.
 
